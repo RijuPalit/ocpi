@@ -252,6 +252,8 @@ Navigate to `/admin/` for a built-in dashboard with:
 
 The project includes `vercel.json` with rewrites and function configuration. Connect the repo to Vercel and add a Redis store — the `FREE_TIER_REDIS_URL` env var will be injected automatically.
 
+`framework: null` in `vercel.json` is required: it forces the "Other" preset so Vercel builds `api/handler.go` as a Go serverless function. The auto-detected **Go** preset instead builds the root `main.go` server and ignores `/api`, which makes the `functions` entry unmatched and breaks the rewrites. Keep the Framework Preset set to "Other" in the Vercel dashboard as well.
+
 Vercel Hobby accounts only allow cron jobs that run at most once per day, so the hourly `/api/tick` call is handled by [`.github/workflows/tick.yml`](.github/workflows/tick.yml) using GitHub Actions instead of Vercel Cron. After deploying, set the repository variable `TICK_URL` (Settings → Secrets and variables → Actions → Variables) to your deployment's tick endpoint:
 
 ```
