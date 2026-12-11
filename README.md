@@ -45,7 +45,7 @@ When a STOP_SESSION command is received:
 
 Full state machine: `PENDING` → `ACTIVE` → `COMPLETED`, or `ACTIVE` → `STOPPING` → `COMPLETED`
 
-In standalone mode, a background ticker handles this. On Vercel, a cron job (`/api/tick`) does it.
+In standalone mode, a background ticker handles this. On Vercel, the hourly tick is driven by a GitHub Actions workflow that calls `/api/tick`.
 
 ## Configuration
 
@@ -250,7 +250,15 @@ Navigate to `/admin/` for a built-in dashboard with:
 
 ## Deploying to Vercel
 
-The project includes `vercel.json` with rewrites and cron configuration. Connect the repo to Vercel and add a Redis store — the `FREE_TIER_REDIS_URL` env var will be injected automatically.
+The project includes `vercel.json` with rewrites and function configuration. Connect the repo to Vercel and add a Redis store — the `FREE_TIER_REDIS_URL` env var will be injected automatically.
+
+Vercel Hobby accounts only allow cron jobs that run at most once per day, so the hourly `/api/tick` call is handled by [`.github/workflows/tick.yml`](.github/workflows/tick.yml) using GitHub Actions instead of Vercel Cron. After deploying, set the repository variable `TICK_URL` (Settings → Secrets and variables → Actions → Variables) to your deployment's tick endpoint:
+
+```
+https://<your-app>.vercel.app/api/tick
+```
+
+The workflow runs every hour at minute 0 and can also be triggered manually from the Actions tab. No Vercel plan upgrade or Go code changes are required. Note that GitHub disables scheduled workflows in repositories with no activity for 60 days.
 
 ## Fake CPO Parties
 
